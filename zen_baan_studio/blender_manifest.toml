@@ -1,0 +1,16 @@
+schema_version = "1.0.0"
+id = "zen_baan_studio"
+version = "0.1.0"
+name = "Zen Baan Studio"
+tagline = "Prepare multi-floor homes for the Zen Baan dashboard"
+maintainer = "Zen Baan contributors"
+type = "add-on"
+tags = ["Import-Export", "3D View"]
+blender_version_min = "5.0.0"
+license = ["SPDX:GPL-3.0-or-later"]
+
+[permissions]
+files = "Write floor models, lighting maps and the house manifest"
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "*.pyc", ".*"]
