@@ -1,16 +1,18 @@
 name: Check and release Zen Baan Studio
 on:
   push:
-    branches: ['**']
-    tags: ['v*.*.*']
-  pull_request:
-  workflow_dispatch:
+    # vYYYY.M.PATCH, with months 1–12 and no leading zeros.
+    tags:
+      - 'v[1-9][0-9][0-9][0-9].[1-9].[0-9]+'
+      - 'v[1-9][0-9][0-9][0-9].1[0-2].[0-9]+'
+      - '!v*.*.0[0-9]+'
 
 permissions:
   contents: read
 
 jobs:
   test:
+    if: github.event.deleted == false
     name: Build, validate and export a starter house
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -25,14 +27,13 @@ jobs:
           from pathlib import Path
 
           manifest = Path("zen_baan_studio/blender_manifest.toml")
-          if os.environ["GITHUB_REF_TYPE"] == "tag":
-              tag = os.environ["GITHUB_REF_NAME"]
-              if not re.fullmatch(r"v[1-9][0-9]{3}\.([1-9]|1[0-2])\.(0|[1-9][0-9]*)", tag):
-                  raise SystemExit("Expected vYYYY.M.PATCH, e.g. v2026.12.1")
-              text, count = re.subn(r'(?m)^version = "[^"]+"$', f'version = "{tag[1:]}"', manifest.read_text())
-              if count != 1:
-                  raise SystemExit("Expected exactly one extension version")
-              manifest.write_text(text)
+          tag = os.environ["GITHUB_REF_NAME"]
+          if not re.fullmatch(r"v[1-9][0-9]{3}\.([1-9]|1[0-2])\.(0|[1-9][0-9]*)", tag):
+              raise SystemExit("Expected vYYYY.M.PATCH, e.g. v2026.12.1")
+          text, count = re.subn(r'(?m)^version = "[^"]+"$', f'version = "{tag[1:]}"', manifest.read_text())
+          if count != 1:
+              raise SystemExit("Expected exactly one extension version")
+          manifest.write_text(text)
           version = tomllib.loads(manifest.read_text())["version"]
           with open(os.environ["GITHUB_ENV"], "a") as output:
               print(f"EXTENSION=dist/zen_baan_studio-{version}.zip", file=output)

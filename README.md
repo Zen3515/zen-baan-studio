@@ -1,11 +1,11 @@
 # Zen Baan Studio
 
-[![Blender 5.0 or newer](https://img.shields.io/badge/Blender-5.0%2B-E87D0D?style=for-the-badge&logo=blender&logoColor=white)](#install)
-[![License](https://img.shields.io/github/license/Zen3515/zen-baan-studio.svg?style=for-the-badge&color=yellow)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/Zen3515/zen-baan-studio?style=for-the-badge)](https://github.com/Zen3515/zen-baan-studio/releases/latest)
-[![GitHub all releases](https://img.shields.io/github/downloads/Zen3515/zen-baan-studio/total?style=for-the-badge&logo=appveyor)](https://github.com/Zen3515/zen-baan-studio/releases)
+[![License](https://img.shields.io/github/license/zen3515/zen-baan-studio.svg?style=for-the-badge&color=yellow)](LICENSE)
+[![Total GitHub release downloads](https://img.shields.io/github/downloads/zen3515/zen-baan-studio/total?style=for-the-badge&logo=appveyor)][releases]
 
 Turn a Blender scene into an interactive floor plan for Home Assistant. Studio runs locally in Blender and exports `house.json`, one self-contained GLB per floor and optional lighting maps. It never asks for a Home Assistant address or token.
+
+**[Install in Blender 5.0+](#install)** · **[Build from source](#build-and-test)** · **[Releases][releases]**
 
 **[Zen Baan](https://github.com/Zen3515/zen-baan)** is the Home Assistant integration that displays your exported house. Use its dashboard card to connect lights, appliances and animations to your entities.
 
@@ -17,7 +17,7 @@ Turn a Blender scene into an interactive floor plan for Home Assistant. Studio r
 
 Use Blender 5.0 or newer with its glTF 2.0 exporter enabled. Install the [Zen Baan integration](https://github.com/Zen3515/zen-baan#install-the-integration) separately on Home Assistant. A Home Assistant installation can display an exported house without installing Studio.
 
-1. [Build the extension locally](#build-and-test) or get a prebuilt `zen_baan_studio-<version>.zip` from [Releases](https://github.com/Zen3515/zen-baan-studio/releases) when available. You can also download the **zen-baan-studio** artifact from a successful [Actions run](https://github.com/Zen3515/zen-baan-studio/actions/workflows/release.yml). Extract the outer artifact archive once to find the Blender ZIP. Its root should contain `blender_manifest.toml` directly.
+1. [Build the extension locally](#build-and-test) or get a prebuilt `zen_baan_studio-<version>.zip` from [Releases][releases] when available. You can also download the **zen-baan-studio** artifact from a successful [Actions run](https://github.com/Zen3515/zen-baan-studio/actions/workflows/release.yml). Extract the outer artifact archive once to find the Blender ZIP. Its root should contain `blender_manifest.toml` directly.
 2. Choose **Edit → Preferences → Get Extensions → ▾ → Install from Disk**. Pick the extension ZIP and enable **Zen Baan Studio**.
 3. Open the 3D Viewport, press **N** and select **Zen Baan**. Start in Object Mode.
 
@@ -104,8 +104,10 @@ The last command produces `Courtyard.blend` and a 3D house folder. To test the d
 
 ## Optional Studio releases
 
-You can build and use Studio without a GitHub release. Commits and pull requests run the [build workflow](.github/workflows/release.yml) and save a tested extension artifact. Publishing a Home Assistant integration update has no effect on Studio.
+You can [build and test Studio locally](#build-and-test) without a release. The [Studio workflow](.github/workflows/release.yml) runs only when you push a version tag to this repository. Branch pushes, pull requests and Zen Baan integration releases leave Studio idle.
 
 To offer a public download on the Releases page, push a separate `vYYYY.M.PATCH` tag in **this** repository. For example, `v2026.12.1` builds `zen_baan_studio-2026.12.1.zip`. The workflow sets the extension version in the runner checkout, validates it with Blender 5.0.1 and tests the sample export before publishing. Local builds keep the version in [blender_manifest.toml](zen_baan_studio/blender_manifest.toml).
 
 The Blender extension is licensed under [GPL-3.0-or-later](LICENSE). The included example is generated from [starter.py](zen_baan_studio/starter.py).
+
+[releases]: https://github.com/Zen3515/zen-baan-studio/releases
