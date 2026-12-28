@@ -52,6 +52,6 @@ Re-export after moving geometry or fixtures. Keep the same IDs to retain mapping
 | `ZB_Gate_front` | Mesh or parent with opening Action. Key closed position at frame 1 and open at 49. Choose the Action in the panel. |
 | `ZB_Vehicle_car` | Mesh or parent with departure Action. The first pose is parked and the last pose is away. |
 
-Use lower-case IDs starting with a letter, up to 48 letters, digits and underscores. Keep room IDs unique across the house and do the same for light IDs. Avoid `sun`, `sky`, `vehicle`, `gate`, `gate_switch`, `constructor` and `prototype`. Keep object and Action names simple and unique. If Blender adds a `.001` suffix to a duplicated room or light, type a new ID in the sidebar.
+Use lower-case IDs starting with a letter, up to 48 letters, digits and underscores. Keep room IDs unique across the house and do the same for light IDs. Avoid `sun`, `sky`, `vehicle`, `gate`, `gate_switch`, `gate_lock`, `constructor` and `prototype`. Keep object and Action names simple and unique. If Blender adds a `.001` suffix to a duplicated room or light, type a new ID in the sidebar.
 
 For additional clips use the HA animation editor. Assigning Home Assistant entities or changing display labels requires no lighting bake. See [export profiles and packaging](../README.md#standard-and-baked-lighting).

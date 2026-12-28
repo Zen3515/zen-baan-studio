@@ -17,6 +17,7 @@ ROLES = {
 RESERVED = {
     "gate",
     "gate_switch",
+    "gate_lock",
     "vehicle",
     "sky",
     "sun",
