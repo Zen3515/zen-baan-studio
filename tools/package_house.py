@@ -3,12 +3,12 @@
 
 import argparse
 import json
-from pathlib import Path
 import re
-from zipfile import ZipFile, ZIP_DEFLATED
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
 
 
-def collect(house, lite=None):
+def collect(house, lite=None, vehicles=None):
     base = json.loads((house / "house.json").read_text(encoding="utf-8"))
     files = {}
 
@@ -27,10 +27,33 @@ def collect(house, lite=None):
         views = {f["id"]: f for f in preview["floors"]}
         if list(views) != [f["id"] for f in base["floors"]]:
             raise ValueError("Lite floors differ from the Blender export")
+    portraits = {}
+    if vehicles:
+        snapshots = json.loads((vehicles / "house.json").read_text(encoding="utf-8"))
+        if [f["id"] for f in snapshots["floors"]] != [f["id"] for f in base["floors"]]:
+            raise ValueError("Vehicle floors differ from the Blender export")
+        for floor, snapshot in zip(base["floors"], snapshots["floors"], strict=True):
+            if snapshot["model"] != floor["model"]:
+                raise ValueError("Rebuild vehicle views from this house export")
+            portraits[floor["id"]] = {
+                v["node"]: v["inspection"]
+                for v in snapshot.get("vehicles", [])
+                if "inspection" in v
+            }
     for floor in base["floors"]:
         take(house, floor["model"])
         if floor.get("bake"):
             take(house, floor["bake"]["map"])
+        for room in floor.get("rooms", []):
+            for image in room.get("appliance_images", {}).values():
+                take(house, image)
+        for vehicle in floor.get("vehicles", []):
+            info = portraits.get(floor["id"], {}).get(vehicle["node"])
+            if info:
+                take(vehicles, info["image"])
+                vehicle["inspection"] = info
+            elif "inspection" in vehicle:
+                take(house, vehicle["inspection"]["image"])
         if views is None:
             if floor.get("image"):
                 raise ValueError(
@@ -45,9 +68,13 @@ def collect(house, lite=None):
             raise ValueError("Rebuild Lite from this house export")
         for key in ("image", "dusk", "night"):
             floor[key] = take(lite, view[key])
-        overlay = {z["id"]: z for z in view["zones"]}
-        for zone in floor["zones"]:
-            zone["overlay"] = take(lite, overlay[zone["id"]]["overlay"])
+        # A stair circuit can have a separate arrival image one floor up.
+        for field in ("zones", "light_links"):
+            overlay = {z["id"]: z for z in view.get(field, [])}
+            for zone in floor.get(field, []):
+                if zone["id"] not in overlay:
+                    raise ValueError("Rebuild Lite from this house export")
+                zone["overlay"] = take(lite, overlay[zone["id"]]["overlay"])
         for key, fields in [("gate", ["open", "open_away"]), ("vehicle", ["away"])]:
             if key not in floor:
                 continue
@@ -60,10 +87,10 @@ def collect(house, lite=None):
     return base, files
 
 
-def package(house, output, lite=None):
+def package(house, output, lite=None, vehicles=None):
     if not re.fullmatch("[a-z][a-z0-9_]{0,47}", house.name):
         raise ValueError("Use the exported house folder with its original ID")
-    data, files = collect(house, lite)
+    data, files = collect(house, lite, vehicles)
     prefix = "zen_baan/" + house.name + "/"
     with ZipFile(output, "x", ZIP_DEFLATED) as archive:
         archive.writestr(
@@ -82,5 +109,10 @@ if __name__ == "__main__":
     p.add_argument(
         "--lite", type=Path, help="Optional folder created by Zen Baan export-lite"
     )
+    p.add_argument(
+        "--vehicles",
+        type=Path,
+        help="Optional folder created by Zen Baan export-vehicles",
+    )
     args = p.parse_args()
-    package(args.house, args.output, args.lite)
+    package(args.house, args.output, args.lite, args.vehicles)

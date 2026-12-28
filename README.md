@@ -87,6 +87,8 @@ cd ../zen_baan_studio
 python3 tools/package_house.py /path/to/exports/courtyard courtyard-full.zip --lite /path/to/courtyard-images
 ```
 
+For a house with a `vehicles` list, you can also run `node tools/export-vehicles.mjs /path/to/exports/courtyard /path/to/courtyard-vehicles` from the Zen Baan checkout. Add `--vehicles /path/to/courtyard-vehicles` to the packaging command above. The packager includes the parked views, wheel positions and any local WebP files named in a room’s `appliance_images`. Keep your Home Assistant sensor IDs in the dashboard card.
+
 Extract the resulting **house ZIP** beside `configuration.yaml`. It contains `zen_baan/courtyard/`. The extension ZIP installs in Blender. The Zen Baan integration installs in Home Assistant separately. Keep real house packages private. Signed-in users of that HA server can read the installed assets.
 
 ## Build and test
