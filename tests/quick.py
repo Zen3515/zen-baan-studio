@@ -36,7 +36,7 @@ try:
     lamp.zen_baan.room = "wrong"
     rejects(lambda: plan(scene), "no room")
     lamp.zen_baan.room = ""
-    for key in ("gate", "gate_switch", "gate_lock"):
+    for key in ("gate", "gate_switch", "gate_lock", "gate_latch_problem"):
         lamp.zen_baan.key = key
         rejects(lambda: plan(scene), "lower-case ID")
     lamp.zen_baan.key = ""

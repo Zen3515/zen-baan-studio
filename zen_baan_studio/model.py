@@ -18,6 +18,7 @@ RESERVED = {
     "gate",
     "gate_switch",
     "gate_lock",
+    "gate_latch_problem",
     "vehicle",
     "sky",
     "sun",
